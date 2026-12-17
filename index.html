@@ -236,7 +236,9 @@
 
   // Session dates: 2nd & 4th Friday, 6-8pm, minus any cancelled dates from the admin API.
   var EXCLUSIONS_URL = "https://vajra-moon-admin.vajramoon.workers.dev";
-  var excluded = [], next = null;
+  // Dates cancelled here as well as any from the admin API (e.g. holidays).
+  var BUILT_IN_EXCLUSIONS = ["2026-12-25"];
+  var excluded = BUILT_IN_EXCLUSIONS.slice(), next = null;
   function iso(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
   function fridays(y, m) {
     var out = [], d = new Date(y, m, 1);
@@ -325,7 +327,7 @@
 
   fetch(EXCLUSIONS_URL.replace(/\/$/, "") + "/api/exclusions")
     .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
-    .then(function (j) { excluded = Array.isArray(j.dates) ? j.dates : []; renderNext(); })
+    .then(function (j) { excluded = BUILT_IN_EXCLUSIONS.concat(Array.isArray(j.dates) ? j.dates : []); renderNext(); })
     .catch(function () {});
 })();
 </script>
